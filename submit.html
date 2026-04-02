@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Share — La Esquina</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400;1,600&display=swap" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ── Navigation ─────────────────────────────────────── -->
+  <nav>
+    <div class="nav-left">
+      <div class="lang-toggle" role="group" aria-label="Language / Idioma">
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="es">ES</button>
+      </div>
+      <a href="index.html" class="nav-logo">La Esquina</a>
+    </div>
+    <ul class="nav-links">
+      <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+      <li><a href="archive.html" data-i18n="nav.archive">Archive</a></li>
+      <li><a href="map.html" data-i18n="nav.map">Map</a></li>
+      <li><a href="events.html" data-i18n="nav.events">Events</a></li>
+      <li><a href="submit.html" class="active" data-i18n="nav.share">Share</a></li>
+      <li><a href="contact.html" data-i18n="nav.contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <main>
+
+    <div class="section-header">
+      <h1 data-i18n="submit.title">Share your memory</h1>
+      <p data-i18n="submit.intro">
+        What makes you feel most Venezuelan? It can be a food, a phrase, a place,
+        an object, a tradition, anything that connects you. Your response becomes
+        part of the community archive.
+      </p>
+    </div>
+
+    <!-- Success message — shown after submit, uses innerHTML swap for <strong> -->
+    <div class="success-message" id="success-msg" role="alert"
+         data-i18n-html="submit.success.html">
+      <strong>Thank you for sharing!</strong> Your entry has been received and
+      will appear in the archive soon. La Esquina grows with every voice.
+    </div>
+
+    <!--
+      Submission form — prototype only, no backend.
+      On submit: shows success message, hides form.
+    -->
+    <div class="form-wrapper">
+      <form id="submit-form" novalidate>
+
+        <!-- Name -->
+        <div class="form-group">
+          <label for="name" data-i18n="submit.label.name">Name or alias</label>
+          <input
+            type="text" id="name" name="name" required
+            placeholder='Your name, a nickname, or "Anonymous"'
+            data-i18n-placeholder="submit.ph.name"
+          />
+          <p class="form-note" data-i18n="submit.note.name">
+            You can use an alias to keep your privacy.
+          </p>
+        </div>
+
+        <!-- Category -->
+        <div class="form-group">
+          <label for="category" data-i18n="submit.label.category">Category</label>
+          <div class="select-wrapper">
+            <select id="category" name="category" required>
+              <option value="" disabled selected data-i18n="submit.ph.category">Select a category</option>
+              <option value="Food"      data-i18n="submit.cat.food">Food</option>
+              <option value="Music"     data-i18n="submit.cat.music">Music</option>
+              <option value="Phrase"    data-i18n="submit.cat.phrase">Phrase</option>
+              <option value="Memory"    data-i18n="submit.cat.memory">Memory</option>
+              <option value="Object"    data-i18n="submit.cat.object">Object</option>
+              <option value="Place"     data-i18n="submit.cat.place">Place</option>
+              <option value="Tradition" data-i18n="submit.cat.tradition">Tradition</option>
+              <option value="Other"     data-i18n="submit.cat.other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Response -->
+        <div class="form-group">
+          <label for="response" data-i18n="submit.label.response">Your response</label>
+          <textarea
+            id="response" name="response" required
+            placeholder="Write whatever you want to share. No minimum or maximum length."
+            data-i18n-placeholder="submit.ph.response"
+          ></textarea>
+          <p class="form-note" data-i18n="submit.note.response">
+            In Spanish, English, or however it comes out.
+          </p>
+        </div>
+
+        <!-- Image (optional) — upload from device OR paste a URL -->
+        <!--
+          The file input reads the image locally using FileReader (browser API).
+          No data is sent anywhere — this is prototype-only.
+          The URL input accepts a hosted image link as an alternative.
+        -->
+        <div class="form-group">
+          <label data-i18n="submit.label.image">Image (optional)</label>
+
+          <!-- Option A: upload from device -->
+          <div style="margin-bottom: 0.25rem;">
+            <label for="image-file" class="form-note" style="margin-bottom: 0.4rem; display:block;"
+                   data-i18n="submit.label.image.file">Upload from your device</label>
+            <input
+              type="file" id="image-file" name="image-file"
+              accept="image/*"
+            />
+            <!-- Thumbnail preview — shown by JS after a file is chosen -->
+            <img id="image-preview" class="image-preview" alt="Image preview" />
+          </div>
+
+          <!-- Divider -->
+          <div class="image-or-divider">
+            <span data-i18n="submit.or">or</span>
+          </div>
+
+          <!-- Option B: paste a URL -->
+          <div>
+            <label for="image-url" class="form-note" style="margin-bottom: 0.4rem; display:block;"
+                   data-i18n="submit.label.image.url">Or paste an image URL</label>
+            <input
+              type="url" id="image-url" name="image-url"
+              placeholder="https://..."
+              data-i18n-placeholder="submit.ph.image"
+            />
+          </div>
+
+          <p class="form-note" style="margin-top: 0.5rem;" data-i18n="submit.note.image">
+            Not required. Uploaded images are only available locally in this prototype.
+          </p>
+        </div>
+
+        <!-- City (optional) -->
+        <div class="form-group">
+          <label for="city" data-i18n="submit.label.city">City or place (optional)</label>
+          <input
+            type="text" id="city" name="city"
+            placeholder="E.g. Caracas, Maracaibo → Miami, Valencia..."
+            data-i18n-placeholder="submit.ph.city"
+          />
+          <p class="form-note" data-i18n="submit.note.city">
+            Can be where you grew up, where you are now, or both.
+          </p>
+        </div>
+
+        <div class="form-group" style="margin-top: 1.5rem;">
+          <button type="submit" class="btn btn-primary" data-i18n="submit.btn">
+            Add to the archive
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+  </main>
+
+  <!-- ── Footer ─────────────────────────────────────────── -->
+  <footer>
+    <div class="footer-inner">
+      <p data-i18n="footer.tagline">La Esquina · Venezuelan Cultural Archive</p>
+      <p>
+        <span data-i18n="footer.sub">A community memory project</span>
+        · <a href="contact.html" data-i18n="footer.contact">Contact</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- ── Scripts ────────────────────────────────────────── -->
+  <script src="i18n.js"></script>
+  <script>
+    /*
+      Submit form handler — prototype only, no data is saved or sent.
+    */
+    const form       = document.getElementById('submit-form');
+    const successMsg = document.getElementById('success-msg');
+    const imageFile  = document.getElementById('image-file');
+    const imagePreview = document.getElementById('image-preview');
+
+    // Show a thumbnail preview when the user selects a file.
+    // Uses FileReader to create a local data URL — nothing is uploaded.
+    imageFile.addEventListener('change', function() {
+      if (this.files && this.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          imagePreview.src = e.target.result;
+          imagePreview.classList.add('visible');
+        };
+        reader.readAsDataURL(this.files[0]);
+      } else {
+        imagePreview.src = '';
+        imagePreview.classList.remove('visible');
+      }
+    });
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const name     = document.getElementById('name').value.trim();
+      const category = document.getElementById('category').value;
+      const response = document.getElementById('response').value.trim();
+
+      // Highlight empty required fields
+      if (!name || !category || !response) {
+        [['name', name], ['category', category], ['response', response]].forEach(([id, val]) => {
+          document.getElementById(id).style.borderColor = val ? '' : 'var(--accent)';
+        });
+        return;
+      }
+
+      successMsg.classList.add('visible');
+      form.style.display = 'none';
+      successMsg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    // Clear error borders on input
+    form.querySelectorAll('input, select, textarea').forEach(el => {
+      el.addEventListener('input', () => { el.style.borderColor = ''; });
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact — La Esquina</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400;1,600&display=swap" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ── Navigation ─────────────────────────────────────── -->
+  <nav>
+    <div class="nav-left">
+      <div class="lang-toggle" role="group" aria-label="Language / Idioma">
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="es">ES</button>
+      </div>
+      <a href="index.html" class="nav-logo">La Esquina</a>
+    </div>
+    <ul class="nav-links">
+      <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+      <li><a href="archive.html" data-i18n="nav.archive">Archive</a></li>
+      <li><a href="map.html" data-i18n="nav.map">Map</a></li>
+      <li><a href="events.html" data-i18n="nav.events">Events</a></li>
+      <li><a href="submit.html" data-i18n="nav.share">Share</a></li>
+      <li><a href="contact.html" class="active" data-i18n="nav.contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <main>
+
+    <div class="section-header">
+      <h1 data-i18n="contact.title">Let's talk</h1>
+    </div>
+
+    <p class="contact-intro" data-i18n="contact.intro">
+      La Esquina is a project in progress, built with and for the Venezuelan
+      community. If you have questions, want to collaborate, or just want to
+      say something, we are here.
+    </p>
+
+    <!-- ── Hosting / collaboration callout ────────────────── -->
+    <div class="contact-info" style="margin-bottom: 2rem;">
+      <h3 style="font-family: var(--font-heading); font-size: 1rem; margin-bottom: 0.75rem;"
+          data-i18n="contact.collab.title">
+        Interested in hosting or collaborating?
+      </h3>
+      <p style="color: var(--text-muted); font-size: 0.9rem; max-width: 55ch;"
+         data-i18n="contact.collab.p1">
+        If you have a space (a café, a bookstore, a community center, or a park)
+        and want to host a physical La Esquina installation, we'd love to talk.
+        Stations are free, low-maintenance, and belong to the community that
+        tends them.
+      </p>
+      <p style="color: var(--text-muted); font-size: 0.9rem; max-width: 55ch; margin-top: 0.6rem;"
+         data-i18n="contact.collab.p2">
+        We're also looking for collaborators to organize events, translate
+        content, or contribute from their own disciplines: design, music,
+        photography, writing.
+      </p>
+    </div>
+
+    <!-- ── Contact info ───────────────────────────────────── -->
+    <div class="contact-info" style="margin-bottom: 2.5rem;">
+      <h3 style="font-family: var(--font-heading); font-size: 1rem; margin-bottom: 0.75rem;"
+          data-i18n="contact.info.title">
+        Contact information
+      </h3>
+      <p style="font-size: 0.9rem; margin-bottom: 0.35rem;">
+        <strong data-i18n="contact.info.email">Email:</strong>
+        <a href="mailto:hola@laesquina.community">hola@laesquina.community</a>
+      </p>
+      <p style="font-size: 0.9rem; margin-bottom: 0.35rem;">
+        <strong data-i18n="contact.info.insta">Instagram:</strong>
+        <a href="#" style="color: var(--text-muted);">@laesquina.community</a>
+      </p>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.5rem;"
+         data-i18n="contact.info.langs">
+        We respond in Spanish and English.
+      </p>
+    </div>
+
+    <!-- ── Contact form ───────────────────────────────────── -->
+    <!-- Prototype only — shows success message, sends nothing -->
+    <div class="form-wrapper">
+      <h2 style="font-size: 1.2rem; margin-bottom: 1.25rem;"
+          data-i18n="contact.form.title">
+        Send us a message
+      </h2>
+
+      <div class="success-message" id="contact-success" role="alert"
+           data-i18n-html="contact.success.html">
+        <strong>Message received.</strong> Thank you for writing. We'll get back to you soon.
+      </div>
+
+      <form id="contact-form" novalidate>
+
+        <div class="form-group">
+          <label for="contact-name" data-i18n="contact.label.name">Your name</label>
+          <input type="text" id="contact-name" name="name" required
+                 placeholder="Your name or alias"
+                 data-i18n-placeholder="contact.ph.name" />
+        </div>
+
+        <div class="form-group">
+          <label for="contact-email" data-i18n="contact.label.email">Email address</label>
+          <input type="email" id="contact-email" name="email" required
+                 placeholder="you@email.com"
+                 data-i18n-placeholder="contact.ph.email" />
+        </div>
+
+        <div class="form-group">
+          <label for="contact-subject" data-i18n="contact.label.subject">Subject</label>
+          <div class="select-wrapper">
+            <select id="contact-subject" name="subject">
+              <option value="" disabled selected data-i18n="contact.ph.subject">Select a subject</option>
+              <option value="hosting"     data-i18n="contact.subj.hosting">I want to host a station</option>
+              <option value="collaborate" data-i18n="contact.subj.collaborate">I want to collaborate</option>
+              <option value="event"       data-i18n="contact.subj.event">Organize an event</option>
+              <option value="press"       data-i18n="contact.subj.press">Press / Research</option>
+              <option value="other"       data-i18n="contact.subj.other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="contact-message" data-i18n="contact.label.message">Message</label>
+          <textarea id="contact-message" name="message" required
+                    placeholder="Tell us what you have in mind..."
+                    data-i18n-placeholder="contact.ph.message"></textarea>
+        </div>
+
+        <div class="form-group" style="margin-top: 1.5rem;">
+          <button type="submit" class="btn btn-primary" data-i18n="contact.btn">
+            Send message
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+  </main>
+
+  <!-- ── Footer ─────────────────────────────────────────── -->
+  <footer>
+    <div class="footer-inner">
+      <p data-i18n="footer.tagline">La Esquina · Venezuelan Cultural Archive</p>
+      <p>
+        <span data-i18n="footer.sub">A community memory project</span>
+        · <a href="contact.html" data-i18n="footer.contact">Contact</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- ── Scripts ────────────────────────────────────────── -->
+  <script src="i18n.js"></script>
+  <script>
+    /*
+      Contact form handler — prototype only, no data is sent.
+    */
+    const form       = document.getElementById('contact-form');
+    const successMsg = document.getElementById('contact-success');
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const name    = document.getElementById('contact-name').value.trim();
+      const email   = document.getElementById('contact-email').value.trim();
+      const message = document.getElementById('contact-message').value.trim();
+
+      if (!name || !email || !message) {
+        [['contact-name', name], ['contact-email', email], ['contact-message', message]]
+          .forEach(([id, val]) => {
+            document.getElementById(id).style.borderColor = val ? '' : 'var(--accent)';
+          });
+        return;
+      }
+
+      successMsg.classList.add('visible');
+      form.style.display = 'none';
+      successMsg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    form.querySelectorAll('input, select, textarea').forEach(el => {
+      el.addEventListener('input', () => { el.style.borderColor = ''; });
+    });
+  </script>
+
+</body>
+</html>

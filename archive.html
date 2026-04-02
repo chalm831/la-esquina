@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Archive — La Esquina</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400;1,600&display=swap" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ── Navigation ─────────────────────────────────────── -->
+  <nav>
+    <div class="nav-left">
+      <div class="lang-toggle" role="group" aria-label="Language / Idioma">
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="es">ES</button>
+      </div>
+      <a href="index.html" class="nav-logo">La Esquina</a>
+    </div>
+    <ul class="nav-links">
+      <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+      <li><a href="archive.html" class="active" data-i18n="nav.archive">Archive</a></li>
+      <li><a href="map.html" data-i18n="nav.map">Map</a></li>
+      <li><a href="events.html" data-i18n="nav.events">Events</a></li>
+      <li><a href="submit.html" data-i18n="nav.share">Share</a></li>
+      <li><a href="contact.html" data-i18n="nav.contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <main>
+
+    <div class="section-header">
+      <h1 data-i18n="archive.title">The community archive</h1>
+      <p data-i18n="archive.intro">
+        Everything that makes us feel Venezuelan, gathered in one place.
+        Filter by category or browse everything.
+      </p>
+    </div>
+
+    <!-- ── Category filter bar ────────────────────────────── -->
+    <!--
+      The "All" button is in HTML with data-i18n for translation.
+      Category buttons are added dynamically by the script below
+      and also carry data-i18n so applyLanguage() updates them automatically.
+    -->
+    <div class="filter-bar" id="filter-bar" role="group" aria-label="Filter by category">
+      <button class="filter-btn active" data-category="all" data-i18n="archive.all">All</button>
+      <!-- Category buttons inserted by script -->
+    </div>
+
+    <!-- ── Archive card grid ──────────────────────────────── -->
+    <div class="card-grid" id="archive-grid" aria-live="polite"></div>
+
+    <!-- ── CTA ───────────────────────────────────────────── -->
+    <hr class="divider" />
+    <div style="text-align: center; padding: 1rem 0 0;">
+      <p style="color: var(--text-muted); margin-bottom: 1rem; margin-left: auto; margin-right: auto;"
+         data-i18n="archive.cta.text">
+        Don't see what makes you feel Venezuelan? Add it yourself.
+      </p>
+      <a href="submit.html" class="btn btn-primary" data-i18n="archive.cta.btn">Share yours</a>
+    </div>
+
+  </main>
+
+  <!-- ── Footer ─────────────────────────────────────────── -->
+  <footer>
+    <div class="footer-inner">
+      <p data-i18n="footer.tagline">La Esquina · Venezuelan Cultural Archive</p>
+      <p>
+        <span data-i18n="footer.sub">A community memory project</span>
+        · <a href="contact.html" data-i18n="footer.contact">Contact</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- ── Scripts ────────────────────────────────────────── -->
+  <script src="data.js"></script>
+  <script src="i18n.js"></script>
+  <script>
+    /*
+      Archive page script
+      1. Builds category filter buttons (with data-i18n so they auto-translate)
+      2. Renders cards using t() for category badge labels
+      3. Re-renders on language change, preserving the active filter
+    */
+
+    const grid      = document.getElementById('archive-grid');
+    const filterBar = document.getElementById('filter-bar');
+
+    // Track which filter is active so we can restore it on language change
+    let activeFilter = 'all';
+
+    // ── Build category filter buttons ─────────────────────
+    // Done once — the data-i18n attribute means applyLanguage()
+    // will update their textContent automatically on language switch.
+    const categories = [...new Set(archiveEntries.map(e => e.category))].sort();
+    categories.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.className = 'filter-btn';
+      btn.dataset.category = cat;
+      btn.dataset.i18n = `cat.${cat}`;   // picked up by applyLanguage()
+      btn.textContent = t(`cat.${cat}`); // set immediately in current lang
+      filterBar.appendChild(btn);
+    });
+
+    // ── Render a single archive card ──────────────────────
+    function createCard(entry) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.dataset.category = entry.category;
+      card.innerHTML = `
+        ${entry.image
+          ? `<img src="${entry.image}" alt="${t('cat.' + entry.category)}" class="card-image" loading="lazy" />`
+          : ''
+        }
+        <span class="badge">${t('cat.' + entry.category)}</span>
+        <p style="font-size: 0.92rem; flex: 1;">${entry.response}</p>
+        <div class="card-author">
+          ${entry.name}${entry.city ? ` · <span style="font-style: normal;">${entry.city}</span>` : ''}
+        </div>
+      `;
+      return card;
+    }
+
+    // ── Render filtered entries ───────────────────────────
+    function renderCards(filter) {
+      grid.innerHTML = '';
+      activeFilter = filter;
+
+      const entries = filter === 'all'
+        ? archiveEntries
+        : archiveEntries.filter(e => e.category === filter);
+
+      if (entries.length === 0) {
+        grid.innerHTML = `<p class="no-results">${t('archive.empty')}</p>`;
+        return;
+      }
+
+      entries.forEach(entry => grid.appendChild(createCard(entry)));
+    }
+
+    // ── Initial render ────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCards('all');
+    });
+
+    // ── Re-render on language change ──────────────────────
+    // i18n.js handles the filter button text via data-i18n;
+    // we only need to re-render the cards themselves.
+    document.addEventListener('languagechange', () => {
+      renderCards(activeFilter);
+    });
+
+    // ── Filter button click ───────────────────────────────
+    filterBar.addEventListener('click', e => {
+      if (!e.target.matches('.filter-btn')) return;
+      filterBar.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      renderCards(e.target.dataset.category);
+    });
+  </script>
+
+</body>
+</html>

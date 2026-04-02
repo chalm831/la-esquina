@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Events — La Esquina</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400;1,600&display=swap" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ── Navigation ─────────────────────────────────────── -->
+  <nav>
+    <div class="nav-left">
+      <div class="lang-toggle" role="group" aria-label="Language / Idioma">
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="es">ES</button>
+      </div>
+      <a href="index.html" class="nav-logo">La Esquina</a>
+    </div>
+    <ul class="nav-links">
+      <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+      <li><a href="archive.html" data-i18n="nav.archive">Archive</a></li>
+      <li><a href="map.html" data-i18n="nav.map">Map</a></li>
+      <li><a href="events.html" class="active" data-i18n="nav.events">Events</a></li>
+      <li><a href="submit.html" data-i18n="nav.share">Share</a></li>
+      <li><a href="contact.html" data-i18n="nav.contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <main>
+
+    <div class="section-header">
+      <h1 data-i18n="events.title">Upcoming events</h1>
+      <p data-i18n="events.intro">
+        In-person and online gatherings to share, cook, remember, and keep
+        building the archive together.
+      </p>
+    </div>
+
+    <!-- ── Event type filter ──────────────────────────────── -->
+    <!-- data-i18n on each button — applyLanguage() updates them automatically -->
+    <div class="filter-bar" id="filter-bar" role="group" aria-label="Filter events">
+      <button class="filter-btn active" data-type="all"       data-i18n="events.filter.all">All</button>
+      <button class="filter-btn"        data-type="gathering" data-i18n="events.filter.gathering">Gathering</button>
+      <button class="filter-btn"        data-type="workshop"  data-i18n="events.filter.workshop">Workshop</button>
+      <button class="filter-btn"        data-type="opening"   data-i18n="events.filter.opening">Opening</button>
+    </div>
+
+    <!-- ── Events grid ────────────────────────────────────── -->
+    <!-- Populated by script below -->
+    <div class="event-grid" id="events-grid" aria-live="polite"></div>
+
+    <!-- ── Hosting CTA ────────────────────────────────────── -->
+    <hr class="divider" />
+    <div style="background-color: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; max-width: 540px;">
+      <h3 style="font-size: 1.05rem; margin-bottom: 0.5rem;"
+          data-i18n="events.host.title">Want to host an event?</h3>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;"
+         data-i18n="events.host.text">
+        If you're interested in organizing a gathering in your city or
+        collaborating with La Esquina, we'd love to hear from you.
+      </p>
+      <a href="contact.html" class="btn btn-outline" data-i18n="events.host.btn">Get in touch</a>
+    </div>
+
+  </main>
+
+  <!-- ── Footer ─────────────────────────────────────────── -->
+  <footer>
+    <div class="footer-inner">
+      <p data-i18n="footer.tagline">La Esquina · Venezuelan Cultural Archive</p>
+      <p>
+        <span data-i18n="footer.sub">A community memory project</span>
+        · <a href="contact.html" data-i18n="footer.contact">Contact</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- ── Scripts ────────────────────────────────────────── -->
+  <script src="data.js"></script>
+  <script src="i18n.js"></script>
+  <script>
+    /*
+      Events page script
+      Renders cards using t() for type badges and event titles.
+      Re-renders on language change, preserving the active filter.
+    */
+
+    const grid      = document.getElementById('events-grid');
+    const filterBar = document.getElementById('filter-bar');
+
+    let activeFilter = 'all';
+
+    // ── Render a single event card ────────────────────────
+    function createEventCard(event) {
+      const lang  = getCurrentLang();
+      const title = lang === 'es' ? event.title_es : event.title_en;
+      const card  = document.createElement('div');
+      card.className = 'event-card';
+      card.dataset.type = event.type;
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.3rem;">
+          <div class="event-date">${event.date}</div>
+          <span class="badge">${t('event.type.' + event.type)}</span>
+        </div>
+        <div class="event-title">${title}</div>
+        <div class="event-location">📍 ${event.location}</div>
+        <div class="event-description">${event.description}</div>
+      `;
+      return card;
+    }
+
+    // ── Render filtered events ────────────────────────────
+    function renderEvents(filter) {
+      grid.innerHTML = '';
+      activeFilter = filter;
+
+      const filtered = filter === 'all'
+        ? upcomingEvents
+        : upcomingEvents.filter(e => e.type === filter);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p class="no-results">${t('events.empty')}</p>`;
+        return;
+      }
+
+      [...filtered]
+        .sort((a, b) => a.dateISO.localeCompare(b.dateISO))
+        .forEach(event => grid.appendChild(createEventCard(event)));
+    }
+
+    // ── Initial render ────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', () => {
+      renderEvents('all');
+    });
+
+    // ── Re-render on language change ──────────────────────
+    // Filter button text is handled automatically by i18n.js (data-i18n).
+    // Cards need to be rebuilt because title and type badge change.
+    document.addEventListener('languagechange', () => {
+      renderEvents(activeFilter);
+    });
+
+    // ── Filter button click ───────────────────────────────
+    filterBar.addEventListener('click', e => {
+      if (!e.target.matches('.filter-btn')) return;
+      filterBar.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      renderEvents(e.target.dataset.type);
+    });
+  </script>
+
+</body>
+</html>

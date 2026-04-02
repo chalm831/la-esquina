@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Map — La Esquina</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400;1,600&display=swap" />
+  <!-- Leaflet CSS — requires internet connection -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ── Navigation ─────────────────────────────────────── -->
+  <nav>
+    <div class="nav-left">
+      <div class="lang-toggle" role="group" aria-label="Language / Idioma">
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="es">ES</button>
+      </div>
+      <a href="index.html" class="nav-logo">La Esquina</a>
+    </div>
+    <ul class="nav-links">
+      <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+      <li><a href="archive.html" data-i18n="nav.archive">Archive</a></li>
+      <li><a href="map.html" class="active" data-i18n="nav.map">Map</a></li>
+      <li><a href="events.html" data-i18n="nav.events">Events</a></li>
+      <li><a href="submit.html" data-i18n="nav.share">Share</a></li>
+      <li><a href="contact.html" data-i18n="nav.contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- Map takes full remaining height — no standard <main> padding -->
+  <main class="full-width">
+    <div class="map-layout">
+
+      <!-- ── Map header bar ─────────────────────────────── -->
+      <div class="map-header">
+        <div>
+          <h1 data-i18n="map.title">La Esquina Stations</h1>
+          <p data-i18n="map.subtitle">
+            Active, origin, and planned physical installations in the Venezuelan diaspora.
+          </p>
+        </div>
+        <!-- Legend -->
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.82rem; color: var(--text-muted);">
+          <span>
+            <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#b84c3c; margin-right:4px;"></span>
+            <span data-i18n="map.legend.active">Active</span>
+          </span>
+          <span>
+            <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#c0803a; margin-right:4px;"></span>
+            <span data-i18n="map.legend.origin">Origin (Venezuela)</span>
+          </span>
+          <span>
+            <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#9ab; margin-right:4px;"></span>
+            <span data-i18n="map.legend.planned">Planned</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- ── The map ────────────────────────────────────── -->
+      <div id="map"></div>
+
+    </div>
+  </main>
+
+  <!-- ── Footer ─────────────────────────────────────────── -->
+  <footer>
+    <div class="footer-inner">
+      <p data-i18n="footer.tagline">La Esquina · Venezuelan Cultural Archive</p>
+      <p>
+        Map: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>
+        contributors, © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- ── Scripts ────────────────────────────────────────── -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="data.js"></script>
+  <script src="i18n.js"></script>
+  <script>
+    /*
+      Map page script
+      Uses Leaflet.js with CartoDB Positron tiles.
+      Map popups use the location data from data.js as-is (English).
+      The header text, legend, and nav are handled by i18n.js.
+      Requires internet for map tiles.
+    */
+
+    // ── Initialize map ────────────────────────────────────
+    const map = L.map('map', {
+      center: [15, -55],
+      zoom: 3,
+      zoomControl: true
+    });
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, © <a href="https://carto.com/attributions">CARTO</a>',
+      subdomains: 'abcd',
+      maxZoom: 18
+    }).addTo(map);
+
+    // ── Pin colors by installation type ──────────────────
+    const pinColors = {
+      active:  '#b84c3c',
+      origin:  '#c0803a',
+      planned: '#7a9aaa'
+    };
+
+    function makeMarker(location) {
+      const color = pinColors[location.type] || pinColors.active;
+      const icon = L.divIcon({
+        className: '',
+        html: `
+          <div style="
+            width: 14px; height: 14px;
+            border-radius: 50%;
+            background: ${color};
+            border: 2.5px solid white;
+            box-shadow: 0 1px 5px rgba(0,0,0,0.3);
+          "></div>
+        `,
+        iconSize:    [14, 14],
+        iconAnchor:  [7, 7],
+        popupAnchor: [0, -10]
+      });
+      return L.marker([location.lat, location.lng], { icon });
+    }
+
+    // ── Add pins ──────────────────────────────────────────
+    mapLocations.forEach(location => {
+      const marker = makeMarker(location);
+      marker.bindPopup(`
+        <div class="popup-title">${location.name}</div>
+        <div class="popup-address">${location.address}</div>
+        <div class="popup-desc">${location.description}</div>
+      `, { maxWidth: 240 });
+      marker.addTo(map);
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Esquina — Venezuelan Cultural Archive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400;1,600&display=swap" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ── Navigation ─────────────────────────────────────── -->
+  <nav>
+    <div class="nav-left">
+      <!-- Language toggle — EN is default, i18n.js sets active state -->
+      <div class="lang-toggle" role="group" aria-label="Language / Idioma">
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="es">ES</button>
+      </div>
+      <a href="index.html" class="nav-logo">La Esquina</a>
+    </div>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active" data-i18n="nav.home">Home</a></li>
+      <li><a href="archive.html" data-i18n="nav.archive">Archive</a></li>
+      <li><a href="map.html" data-i18n="nav.map">Map</a></li>
+      <li><a href="events.html" data-i18n="nav.events">Events</a></li>
+      <li><a href="submit.html" data-i18n="nav.share">Share</a></li>
+      <li><a href="contact.html" data-i18n="nav.contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <main>
+
+    <!-- ── Hero ───────────────────────────────────────────── -->
+    <section class="hero">
+      <p class="hero-eyebrow" data-i18n="home.eyebrow">A shared cultural archive</p>
+      <h1 data-i18n="home.title">La Esquina</h1>
+      <p class="question" data-i18n="home.question">What makes you feel most Venezuelan?</p>
+      <p data-i18n="home.intro">
+        La Esquina is a community memory platform, a digital space connected to
+        physical installations modeled after Free Little Libraries. A place to
+        preserve what connects us: flavors, phrases, memories, traditions, and
+        everything we carry with us.
+      </p>
+      <div class="hero-actions">
+        <a href="submit.html" class="btn btn-primary" data-i18n="home.btn.share">Share yours</a>
+        <a href="archive.html" class="btn btn-outline" data-i18n="home.btn.archive">Browse the archive</a>
+        <a href="map.html" class="btn btn-ghost" data-i18n="home.btn.map">View map</a>
+      </div>
+    </section>
+
+    <!-- ── Archive preview ────────────────────────────────── -->
+    <section class="preview-section">
+      <div class="preview-section-header">
+        <h2 data-i18n="home.preview.archive">From the archive</h2>
+        <a href="archive.html" data-i18n="home.preview.viewall">View all →</a>
+      </div>
+      <!-- Cards rendered by script below (from data.js) -->
+      <div class="card-grid" id="archive-preview"></div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- ── Events preview ─────────────────────────────────── -->
+    <section class="preview-section">
+      <div class="preview-section-header">
+        <h2 data-i18n="home.preview.events">Upcoming events</h2>
+        <a href="events.html" data-i18n="home.preview.viewall">View all →</a>
+      </div>
+      <!-- Event cards rendered by script below -->
+      <div class="event-grid" id="events-preview"></div>
+    </section>
+
+    <!-- ── What is La Esquina ─────────────────────────────── -->
+    <hr class="divider" />
+
+    <section style="margin-bottom: 2rem;">
+      <div class="section-header">
+        <h2 data-i18n="home.about.title">What is La Esquina?</h2>
+      </div>
+      <p style="color: var(--text-muted); margin-bottom: 1rem;" data-i18n="home.about.p1">
+        La Esquina started with a simple question: what remains of a culture when
+        its people are scattered across the world? The answer lives in small
+        memories: Sunday arepas, the way people greet each other, the smell of
+        rain on hot asphalt.
+      </p>
+      <p style="color: var(--text-muted); margin-bottom: 1rem;" data-i18n="home.about.p2">
+        This project connects a digital platform with physical installations in
+        Venezuelan neighborhoods around the world: small cultural exchange stations
+        where people can leave and take books, recipes, letters, and photographs.
+      </p>
+      <p style="color: var(--text-muted);" data-i18n="home.about.p3">
+        The archive grows with each contribution. There are no right answers.
+        Only memories, objects, phrases, and the certainty that we are not alone.
+      </p>
+    </section>
+
+  </main>
+
+  <!-- ── Footer ─────────────────────────────────────────── -->
+  <footer>
+    <div class="footer-inner">
+      <p data-i18n="footer.tagline">La Esquina · Venezuelan Cultural Archive</p>
+      <p>
+        <span data-i18n="footer.sub">A community memory project</span>
+        · <a href="contact.html" data-i18n="footer.contact">Contact</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- ── Scripts ────────────────────────────────────────── -->
+  <script src="data.js"></script>
+  <script src="i18n.js"></script>
+  <script>
+    /*
+      Homepage script
+      Renders a 3-card archive preview and a 2-card events preview.
+      Re-renders when language changes (event titles and category badges).
+    */
+
+    const archivePreviewEl = document.getElementById('archive-preview');
+    const eventsPreviewEl  = document.getElementById('events-preview');
+
+    // ── Archive preview ───────────────────────────────────
+    function renderArchivePreview() {
+      archivePreviewEl.innerHTML = '';
+      archiveEntries.slice(0, 3).forEach(entry => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          ${entry.image ? `<img src="${entry.image}" alt="${t('cat.' + entry.category)}" class="card-image" loading="lazy" />` : ''}
+          <span class="badge">${t('cat.' + entry.category)}</span>
+          <p style="font-size: 0.92rem;">${entry.response}</p>
+          <div class="card-author">
+            ${entry.name}${entry.city ? ` · <span style="font-style:normal">${entry.city}</span>` : ''}
+          </div>
+        `;
+        archivePreviewEl.appendChild(card);
+      });
+    }
+
+    // ── Events preview ────────────────────────────────────
+    function renderEventsPreview() {
+      eventsPreviewEl.innerHTML = '';
+      upcomingEvents.slice(0, 2).forEach(event => {
+        const lang  = getCurrentLang();
+        const title = lang === 'es' ? event.title_es : event.title_en;
+        const card  = document.createElement('div');
+        card.className = 'event-card';
+        card.innerHTML = `
+          <div class="event-date">${event.date}</div>
+          <div class="event-title">${title}</div>
+          <div class="event-location">📍 ${event.location}</div>
+          <div class="event-description">${event.description}</div>
+        `;
+        eventsPreviewEl.appendChild(card);
+      });
+    }
+
+    // Initial render happens after i18n.js fires DOMContentLoaded
+    // (i18n.js DOMContentLoaded fires first since it's loaded first)
+    document.addEventListener('DOMContentLoaded', () => {
+      renderArchivePreview();
+      renderEventsPreview();
+    });
+
+    // Re-render dynamic content when language changes
+    document.addEventListener('languagechange', () => {
+      renderArchivePreview();
+      renderEventsPreview();
+    });
+  </script>
+
+</body>
+</html>
